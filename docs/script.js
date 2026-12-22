@@ -21,28 +21,29 @@ audio.onplay = () => {
     source.connect(analyzer);
     analyzer.connect(audioCtx.destination);
 
-    analyzer.fftSize = 128;
+    analyzer.fftSize = 64;
+    analyzer.smoothingTimeConstant = 0.5;
 
     data = new Uint8Array(analyzer.frequencyBinCount);
-
-    console.log(data);
   }
-
   draw();
 };
 
 function draw() {
   analyzer.getByteFrequencyData(data);
+  const canvasHalf = canvas.height == canvas.width ? canvas.height / 2 : 100;
 
+  let lastEnd = 0;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const barWidth = canvas.width / data.length;
-
   for (let i = 0; i < data.length; i++) {
-    const height = data[i];
     ctx.fillStyle = `hsl(${(i / data.length) * 360 + 5}, 80%, 60%)`;
-
-    ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 1, height);
+    const end = ((i + 1) / data.length) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(canvasHalf, canvasHalf);
+    ctx.arc(canvasHalf, canvasHalf, (data[i] / 255) * canvasHalf, lastEnd, end);
+    ctx.closePath();
+    ctx.fill();
+    lastEnd = end;
   }
   requestAnimationFrame(draw);
 }
