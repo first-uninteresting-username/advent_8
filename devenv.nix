@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  packages = with pkgs; [superhtml git];
+  packages = with pkgs; [superhtml git vtsls];
 
   scripts.dev = {
     packages = [pkgs.live-server];
