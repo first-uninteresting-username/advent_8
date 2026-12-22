@@ -1,8 +1,18 @@
 {pkgs, ...}: {
-  packages = [pkgs.git];
+  packages = with pkgs; [superhtml git];
+
+  scripts.dev = {
+    packages = [pkgs.live-server];
+    exec = ''
+      live-server --host 127.0.0.1 --port "''${PORT:-8081}" --open "$@" -- "$DEVENV_ROOT/docs"
+    '';
+  };
 
   git-hooks.hooks = {
-    check-added-large-files.enable = true;
+    check-added-large-files = {
+      enable = true;
+      excludes = ["^assets/music/"];
+    };
     check-merge-conflicts.enable = true;
     detect-private-keys.enable = true;
     # Patches need their exact whitespace: blank context lines are a single space.
